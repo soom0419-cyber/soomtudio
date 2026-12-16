@@ -521,7 +521,7 @@ function warped(p){
   const key=st.eye+'|'+st.jaw;p.warp=p.warp||{};if(p.warp[key])return p.warp[key];
   const W=p.c.width,H=p.c.height,src=p.c.getContext('2d').getImageData(0,0,W,H),S=src.data;
   const out=document.createElement('canvas');out.width=W;out.height=H;const ox=out.getContext('2d');const dst=ox.createImageData(W,H),D=dst.data;D.set(S);
-  const es=[0,.045,.08][st.eye],js=[0,.012,.022][st.jaw];
+  const es=[0,.045,.08][st.eye],js=[0,.005,.009][st.jaw];
   for(const f of p.faces){
     const P=i=>f[i],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
     const fw=dist(P(0),P(16));if(fw<20)continue;
