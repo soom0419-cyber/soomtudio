@@ -20,7 +20,7 @@ body{background:var(--desk);background-image:radial-gradient(var(--dot) 2px,tran
 img.px{image-rendering:pixelated;display:block}
 .desk{position:relative;max-width:1060px;margin:0 auto}
 .deco{position:absolute;pointer-events:none;z-index:2}
-@media(max-width:700px){.deco.wide{display:none}}
+@media(max-width:1140px){.deco.wide{display:none}}
 .win{position:relative;z-index:1;background:var(--win);border:3px solid var(--edge);border-radius:6px;box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo),6px 6px 0 rgba(20,20,40,.28)}
 .tbar{display:flex;align-items:center;gap:8px;background:var(--title);border-bottom:3px solid var(--title2);color:var(--tink);padding:6px 8px 6px 10px;border-radius:3px 3px 0 0;font:700 17px "Jersey 10","Galmuri11",monospace}
 .tbar .t{flex:1}
@@ -95,6 +95,52 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
 .status span:first-child{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--win);color:var(--ink);border:3px solid var(--edge);border-radius:6px;box-shadow:4px 4px 0 rgba(20,20,40,.3);padding:10px 16px;font-size:14px;max-width:90vw;text-align:center;z-index:9}
 @media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
+/* ---- 태블릿 · 모바일 최적화 ---- */
+.stage{aspect-ratio:var(--cell,4/3);max-height:min(70vh,720px);width:auto}
+.bar{display:contents}
+@media(max-width:1024px){
+ .edit{grid-template-columns:minmax(0,1fr)}
+ .preview canvas{max-height:58vh}
+ .sw{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:700px) and (max-width:1024px){
+ .edit{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ .preview canvas{max-height:74vh}
+ .grid8{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ body{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:0;font-size:14px}
+ .win{border-width:2px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),3px 3px 0 rgba(20,20,40,.28)}
+ .tbar{font-size:15px;padding:5px 6px}.ctl i{width:20px;height:19px;font-size:12px}
+ .menu{padding:6px 10px;flex-wrap:nowrap;overflow-x:auto}.menu .chips{flex-wrap:nowrap}
+ .body{padding:10px 8px 16px}
+ .brand{padding:10px 12px;gap:10px;flex-wrap:nowrap}
+ .brand .logo{font-size:40px}
+ .brand .bdeco img{max-height:40px;width:auto}.brand .bdeco img:not(:nth-child(2)){display:none}
+ .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding-left:0;margin-top:12px}
+ .tabs span{padding:6px 2px 4px;text-align:center;font-size:12px}
+ .panel{padding:14px 10px;border-radius:0 0 8px 8px}
+ .label{margin:14px 0 8px}
+ .opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .opts .key{padding:8px 4px;font-size:13px}.opts svg{height:52px;margin-bottom:4px}
+ #timers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .film{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stage{max-height:62vh}
+ .grid8{gap:6px}
+ .sw{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .sw button span{font-size:10px}
+ #filters,#beauty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#beauty{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #filters .key,#beauty .key{padding:8px 2px;font-size:13px}
+ .preview{padding:8px}.preview canvas{max-height:52vh}
+ .row{margin-top:16px}
+ .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:sticky;bottom:0;z-index:5;margin:16px -10px -14px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--win);border-top:2px solid var(--edge)}
+ .bar .key{width:100%;padding-inline:6px}
+ .bar.one{grid-template-columns:minmax(0,1fr)}
+ .key.go{font-size:16px}
+}
+@media(max-width:600px) and (orientation:landscape),(max-height:500px){
+ .stage{max-height:78vh}.preview canvas{max-height:80vh}
+}
 </style>
 
 <div class="desk" id="desk">
@@ -115,7 +161,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
     <div class="opts" id="layouts"></div>
     <div class="label">컷 사이 간격</div>
     <div class="chips" id="timers"></div>
-    <div class="row">
+    <div class="row bar">
       <button class="key go" id="start">촬영 시작</button>
       <label class="key" for="pick" style="display:inline-flex;align-items:center">앨범에서 고르기</label>
       <input type="file" id="pick" accept="image/*" multiple hidden>
@@ -131,7 +177,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
       <div class="badge" id="shotno">1 / 8</div>
     </div>
     <div class="film" id="film"></div>
-    <div class="row" style="justify-content:center"><button class="key" id="cancel">그만 찍기</button></div>
+    <div class="row bar one" style="justify-content:center"><button class="key" id="cancel">그만 찍기</button></div>
   </section>
 
   <section id="s3" hidden>
@@ -141,7 +187,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
       <div class="grid8" id="grid8"></div>
       <div class="side"><button class="key mini" id="saveRest">안 고른 사진 저장</button></div>
     </div>
-    <div class="row">
+    <div class="row bar">
       <button class="key go" id="toEdit" disabled>꾸미러 가기</button>
       <button class="key" id="retake">다시 찍기</button>
     </div>
@@ -162,7 +208,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
         <label class="tg"><input type="checkbox" id="showDate" checked> 날짜 넣기 <span class="note" id="datePrev"></span></label>
         <label class="tg"><input type="checkbox" id="showText"> 문구 넣기</label>
         <input class="txt" id="text" maxlength="24" disabled>
-        <div class="row">
+        <div class="row bar">
           <button class="key go" id="dl">사진 저장</button>
           <button class="key" id="share">공유하기</button>
         </div>
@@ -341,6 +387,7 @@ $('timers').onclick=e=>{const b=e.target.closest('.key');if(!b)return;st.timer=+
 $('start').onclick=async()=>{
   try{st.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false})}
   catch(e){$('camnote').hidden=false;$('camnote').textContent='카메라를 열 수 없어요. 브라우저 권한을 확인하거나 "앨범에서 고르기"로 진행해 주세요.';toast('카메라를 열 수 없어요');return}
+  const [,,cw,ch]=st.layout.cells[0];document.querySelector('.stage').style.setProperty('--cell',`${cw}/${ch}`);
   const v=$('video');v.srcObject=st.stream;await v.play().catch(()=>{});
   st.photos=[];st.sel=[];drawFilm();show(2);shoot();
 };
