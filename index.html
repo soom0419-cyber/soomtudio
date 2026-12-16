@@ -99,6 +99,26 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
 .status span:first-child{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--win);color:var(--ink);border:3px solid var(--edge);border-radius:6px;box-shadow:4px 4px 0 rgba(20,20,40,.3);padding:10px 16px;font-size:14px;max-width:90vw;text-align:center;z-index:9}
 @media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
+/* 꾸미기 단계 */
+.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:14px}
+.nav{padding:0;min-height:44px;font-size:16px}
+.nav:disabled{opacity:.35}
+.stitle{text-align:center;background:var(--screen);color:var(--sink);border:2px solid var(--edge);border-radius:8px;padding:5px 8px;box-shadow:inset 2px 2px 0 rgba(0,0,0,.12)}
+.stitle b{font-weight:400;font-size:17px;display:block}
+.sdots{display:flex;justify-content:center;gap:6px;margin-top:3px}
+.sdots i{width:8px;height:8px;background:var(--lo)}.sdots i.on{background:var(--sink)}
+.spane{min-height:120px}
+@media(min-width:601px){#s4 .preview{position:sticky;top:10px;align-self:start}#s4 .preview canvas{max-height:calc(100vh - 80px)}}
+.row.small{margin-top:14px}.row.small .key{min-height:38px;padding:6px 12px;font-size:13px}
+@media(max-width:600px){
+ #s4 .edit{gap:10px}
+ #s4 .preview{position:sticky;top:0;z-index:4;padding:6px;margin:0 -2px}
+ #s4 .preview canvas{max-height:42vh}
+ #s4 .sw{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:64px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px}
+ #s4 .sw button{scroll-snap-align:start}
+ .spane{min-height:0}
+ .stepper{margin-bottom:10px}
+}
 /* ---- 태블릿 · 모바일 최적화 ---- */
 .stage{aspect-ratio:var(--cell,4/3);max-height:min(70vh,720px);width:auto}
 .bar{display:contents}
@@ -167,7 +187,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
     <div class="chips" id="timers"></div>
     <div class="row bar">
       <button class="key go" id="start">촬영 시작</button>
-      <label class="key" for="pick" style="display:inline-flex;align-items:center">앨범에서 고르기</label>
+      <label class="key" for="pick" style="display:inline-flex;align-items:center;justify-content:center;text-align:center">앨범에서 고르기</label>
       <input type="file" id="pick" accept="image/*" multiple hidden>
     </div>
     <p class="note" id="camnote" hidden></p>
@@ -200,25 +220,27 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
   <section id="s4" hidden>
     <div class="edit">
       <div class="preview screen"><canvas id="out"></canvas></div>
-      <div>
-        <h2>꾸미기</h2>
-        <div class="label">프레임</div>
-        <div class="sw" id="frames"></div>
-        <div class="label">얼굴 보정</div>
-        <div class="chips" id="beauty"></div>
-        <div class="label">필터</div>
-        <div class="chips" id="filters"></div>
-        <div class="label">하단 문구</div>
-        <label class="tg"><input type="checkbox" id="showDate" checked> 날짜 넣기 <span class="note" id="datePrev"></span></label>
-        <label class="tg"><input type="checkbox" id="showText"> 문구 넣기</label>
-        <input class="txt" id="text" maxlength="24" disabled>
+      <div class="ctrl">
+        <div class="stepper">
+          <button class="key nav" id="prevS" aria-label="이전 단계">◀</button>
+          <div class="stitle"><b id="sname">프레임</b><span class="sdots" id="sdots"></span></div>
+          <button class="key nav" id="nextS" aria-label="다음 단계">▶</button>
+        </div>
+        <div class="spane" id="pane0"><div class="sw" id="frames"></div></div>
+        <div class="spane" id="pane1" hidden><div class="chips" id="beauty"></div><p class="note">피부톤 부분만 매끄럽고 밝게 보정해요.</p></div>
+        <div class="spane" id="pane2" hidden><div class="chips" id="filters"></div></div>
+        <div class="spane" id="pane3" hidden>
+          <label class="tg"><input type="checkbox" id="showDate" checked> 날짜 넣기 <span class="note" id="datePrev"></span></label>
+          <label class="tg"><input type="checkbox" id="showText"> 문구 넣기</label>
+          <input class="txt" id="text" maxlength="24" disabled>
+        </div>
+        <div class="row small">
+          <button class="key" id="back">다시 고르기</button>
+          <button class="key" id="restart">처음부터</button>
+        </div>
         <div class="row bar">
           <button class="key go" id="dl">사진 저장</button>
           <button class="key" id="share">공유하기</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="key" id="back">다시 고르기</button>
-          <button class="key" id="restart">처음부터</button>
         </div>
       </div>
     </div>
@@ -446,7 +468,7 @@ $('grid8').onclick=e=>{const b=e.target.closest('.ph');if(!b)return;const i=+b.d
   if(k>=0)st.sel.splice(k,1);else if(st.sel.length<st.layout.n)st.sel.push(i);else{toast(`${st.layout.n}장까지 고를 수 있어요`);return}
   syncSel()};
 $('retake').onclick=()=>show(1);
-$('toEdit').onclick=()=>{cache.clear();show(4);render()};
+$('toEdit').onclick=()=>{cache.clear();show(4);goStep(0);render()};
 $('saveRest').onclick=async()=>{
   const rest=st.photos.map((p,i)=>[p,i]).filter(([,i])=>!st.sel.includes(i));if(!rest.length)return;
   const files=await Promise.all(rest.map(async([p,i])=>new File([await blob(p.c,'image/jpeg')],`SoomTUDIO-${stamp()}-${i+1}.jpg`,{type:'image/jpeg'})));
@@ -468,6 +490,18 @@ $('showDate').onchange=render;
 $('showText').onchange=()=>{$('text').disabled=!$('showText').checked;if($('showText').checked)$('text').focus();render()};
 $('text').oninput=render;
 $('back').onclick=()=>show(3);
+/* 꾸미기 단계 넘기기 */
+const STEPS=['프레임','얼굴 보정','필터','날짜 · 문구'];let sIdx=0;
+function goStep(i){sIdx=Math.max(0,Math.min(STEPS.length-1,i));STEPS.forEach((_,k)=>$('pane'+k).hidden=k!==sIdx);
+  $('sname').textContent=STEPS[sIdx];$('sdots').innerHTML=STEPS.map((_,k)=>`<i class="${k===sIdx?'on':''}"></i>`).join('');
+  $('prevS').disabled=sIdx===0;$('nextS').disabled=sIdx===STEPS.length-1}
+$('prevS').onclick=()=>goStep(sIdx-1);$('nextS').onclick=()=>goStep(sIdx+1);
+{let x0=null,y0=0;const c=document.querySelector('#s4 .ctrl');
+ c.addEventListener('touchstart',e=>{if(e.target.closest('input,.sw'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goStep(sIdx+(dx<0?1:-1))},{passive:true})}
+document.addEventListener('keydown',e=>{if($('s4').hidden||e.target.closest('input'))return;if(e.key==='ArrowRight')goStep(sIdx+1);if(e.key==='ArrowLeft')goStep(sIdx-1)});
+goStep(0);
+
 $('restart').onclick=()=>{st.photos=[];st.sel=[];show(1)};
 
 function today(){const d=new Date();return`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`}
