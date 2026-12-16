@@ -232,7 +232,7 @@ h2{font:400 clamp(22px,3.6vw,30px)/1.2 "Galmuri11",sans-serif;margin:0 0 6px}
           <div class="frow"><span>피부</span><div class="chips" id="beauty"></div></div>
           <div class="frow"><span>눈 키우기</span><div class="chips" id="eye"></div></div>
           <div class="frow"><span>갸름하게</span><div class="chips" id="jaw"></div></div>
-          <p class="note" id="aiStat">눈·턱선 보정은 AI가 얼굴을 찾아서 해요. 처음 한 번 AI를 불러오는 데 몇 초 걸려요.</p>
+          <p class="note" id="aiStat">AI가 얼굴을 찾아 살 부분만 보정해요. 처음 한 번 불러오는 데 몇 초 걸려요.</p>
         </div>
         <div class="spane" id="pane2" hidden><div class="chips" id="filters"></div></div>
         <div class="spane" id="pane3" hidden>
@@ -473,7 +473,7 @@ $('grid8').onclick=e=>{const b=e.target.closest('.ph');if(!b)return;const i=+b.d
   if(k>=0)st.sel.splice(k,1);else if(st.sel.length<st.layout.n)st.sel.push(i);else{toast(`${st.layout.n}장까지 고를 수 있어요`);return}
   syncSel()};
 $('retake').onclick=()=>show(1);
-$('toEdit').onclick=()=>{cache.clear();show(4);goStep(0);render();if(st.eye||st.jaw)runAI()};
+$('toEdit').onclick=()=>{cache.clear();show(4);goStep(0);render();if(st.eye||st.jaw||st.beauty)runAI()};
 $('saveRest').onclick=async()=>{
   const rest=st.photos.map((p,i)=>[p,i]).filter(([,i])=>!st.sel.includes(i));if(!rest.length)return;
   const files=await Promise.all(rest.map(async([p,i])=>new File([await blob(p.c,'image/jpeg')],`SoomTUDIO-${stamp()}-${i+1}.jpg`,{type:'image/jpeg'})));
@@ -491,7 +491,7 @@ const BEAUTY=['끔','자연스럽게','뽀얗게'];
 $('beauty').innerHTML=BEAUTY.map((n,i)=>`<button class="key" id="bt-${i}" data-i="${i}" aria-pressed="${i===st.beauty}">${n}</button>`).join('');
 const LV=['끔','약하게','강하게'];
 ['eye','jaw'].forEach(k=>{$(k).innerHTML=LV.map((n,i)=>`<button class="key" id="${k}-${i}" data-i="${i}" aria-pressed="${i===st[k]}">${n}</button>`).join('');
-  $(k).onclick=e=>{const b=e.target.closest('.key');if(!b)return;st[k]=+b.dataset.i;[...$(k).children].forEach(c=>c.setAttribute('aria-pressed',c===b));if(st.eye||st.jaw)runAI();else{$('aiStat').textContent='';render()}}});
+  $(k).onclick=e=>{const b=e.target.closest('.key');if(!b)return;st[k]=+b.dataset.i;[...$(k).children].forEach(c=>c.setAttribute('aria-pressed',c===b));if(st.eye||st.jaw||st.beauty)runAI();else{$('aiStat').textContent='';render()}}});
 
 /* ---------- AI 이목구비 보정 (face-api, 얼굴 68개 점) ---------- */
 let AI=null;
@@ -510,7 +510,7 @@ async function runAI(){
   if(list.length)$('aiStat').textContent='AI가 얼굴을 찾는 중…';
   try{const fa=await loadAI();
     for(const p of list){const r=await fa.detectAllFaces(p.c,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.35})).withFaceLandmarks();
-      p.faces=r.map(f=>f.landmarks.positions.map(q=>[q.x,q.y]));p.warp={}}
+      p.faces=r.map(f=>f.landmarks.positions.map(q=>[q.x,q.y]));p.warp={};p.proc={};p.mask=null}
   }catch(e){if(id===aiRun)$('aiStat').textContent='AI를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';return}
   if(id!==aiRun)return;
   const n=st.sel.reduce((a,i)=>a+((st.photos[i]&&st.photos[i].faces)||[]).length,0);
@@ -521,7 +521,7 @@ function warped(p){
   const key=st.eye+'|'+st.jaw;p.warp=p.warp||{};if(p.warp[key])return p.warp[key];
   const W=p.c.width,H=p.c.height,src=p.c.getContext('2d').getImageData(0,0,W,H),S=src.data;
   const out=document.createElement('canvas');out.width=W;out.height=H;const ox=out.getContext('2d');const dst=ox.createImageData(W,H),D=dst.data;D.set(S);
-  const es=[0,.10,.18][st.eye],js=[0,.028,.05][st.jaw];
+  const es=[0,.045,.08][st.eye],js=[0,.012,.022][st.jaw];
   for(const f of p.faces){
     const P=i=>f[i],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
     const fw=dist(P(0),P(16));if(fw<20)continue;
@@ -543,7 +543,7 @@ function warped(p){
   }
   ox.putImageData(dst,0,0);return p.warp[key]=out;
 }
-$('beauty').onclick=e=>{const b=e.target.closest('.key');if(!b)return;st.beauty=+b.dataset.i;[...$('beauty').children].forEach(c=>c.setAttribute('aria-pressed',c===b));render()};
+$('beauty').onclick=e=>{const b=e.target.closest('.key');if(!b)return;st.beauty=+b.dataset.i;[...$('beauty').children].forEach(c=>c.setAttribute('aria-pressed',c===b));if(st.eye||st.jaw||st.beauty)runAI();else render()};
 $('filters').onclick=e=>{const b=e.target.closest('.key');if(!b)return;st.filter=b.dataset.id;[...$('filters').children].forEach(c=>c.setAttribute('aria-pressed',c===b));render()};
 $('showDate').onchange=render;
 $('showText').onchange=()=>{$('text').disabled=!$('showText').checked;if($('showText').checked)$('text').focus();render()};
@@ -571,20 +571,44 @@ const cache=new Map();
 // 얼굴 보정: 피부톤 영역만 찾아 부드럽게 + 살짝 밝게 (원본은 그대로 보관)
 function smooth(c,w,h){const t=document.createElement('canvas'),u=document.createElement('canvas');t.width=Math.max(1,w>>3);t.height=Math.max(1,h>>3);u.width=w;u.height=h;
   const a=t.getContext('2d'),b=u.getContext('2d');a.imageSmoothingQuality='high';a.drawImage(c,0,0,t.width,t.height);b.imageSmoothingQuality='high';b.drawImage(t,0,0,w,h);return b.getImageData(0,0,w,h).data}
-function beautify(x,w,h,lv){
-  const d=x.getImageData(0,0,w,h),a=d.data,bl=smooth(x.canvas,w,h),k=lv===2?.85:.6,lift=lv===2?16:7;
-  const sk=(r,g,b)=>{const cb=128-.169*r-.331*g+.5*b,cr=128+.5*r-.419*g-.081*b;return Math.max(0,Math.min(1,Math.min(cb-77,127-cb,cr-133,175-cr)/6))};
-  for(let i=0;i<a.length;i+=4){let m=sk(bl[i],bl[i+1],bl[i+2]);if(!m)continue;m=Math.min(m,sk(a[i],a[i+1],a[i+2]))*k*Math.max(0,1-(Math.abs(a[i]-bl[i])+Math.abs(a[i+1]-bl[i+1])+Math.abs(a[i+2]-bl[i+2]))/60);if(!m)continue;
-    for(let j=0;j<3;j++){let v=a[i+j]*(1-m)+bl[i+j]*m;a[i+j]=v+(255-v)*lift/255*m*2}}
-  x.putImageData(d,0,0)}
+// AI 피부 보정: 얼굴 윤곽 안쪽 살 부분만 (눈·눈썹·입술 제외), 경계는 부드럽게
+function faceMask(p,W,H){
+  const m=document.createElement('canvas');m.width=W;m.height=H;const x=m.getContext('2d');
+  for(const f of p.faces){const P=i=>f[i];
+    const fh=Math.hypot(P(8)[0]-P(27)[0],P(8)[1]-P(27)[1])||1,ux=(P(27)[0]-P(8)[0])/fh,uy=(P(27)[1]-P(8)[1])/fh;
+    x.globalCompositeOperation='source-over';x.fillStyle='#fff';x.beginPath();
+    for(let i=0;i<=16;i++){const q=P(i);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}
+    for(let i=26;i>=17;i--){const q=P(i);x.lineTo(q[0]+ux*fh*.32,q[1]+uy*fh*.32)}
+    x.closePath();x.fill();
+    x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.strokeStyle='#000';
+    const poly=(ix,g)=>{let cx=0,cy=0;ix.forEach(i=>{cx+=P(i)[0];cy+=P(i)[1]});cx/=ix.length;cy/=ix.length;x.beginPath();ix.forEach((i,k)=>{const q=P(i),X=cx+(q[0]-cx)*g,Y=cy+(q[1]-cy)*g;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.fill()};
+    poly([36,37,38,39,40,41],1.9);poly([42,43,44,45,46,47],1.9);poly([48,49,50,51,52,53,54,55,56,57,58,59],1.15);
+    x.lineWidth=fh*.08;x.lineCap='round';x.lineJoin='round';
+    [[17,18,19,20,21],[22,23,24,25,26],[31,32,33,34,35]].forEach(ix=>{x.beginPath();ix.forEach((i,k)=>{const q=P(i);k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.stroke()});
+  }
+  const t=document.createElement('canvas');t.width=Math.max(1,W>>3);t.height=Math.max(1,H>>3);const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(m,0,0,t.width,t.height);
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(t,0,0,W,H);
+  return ox.getImageData(0,0,W,H).data;
+}
+function processed(p){
+  const key=st.eye+'|'+st.jaw+'|'+st.beauty;p.proc=p.proc||{};if(p.proc[key])return p.proc[key];
+  const base=(st.eye||st.jaw)?warped(p):p.c,W=base.width,H=base.height;
+  if(!st.beauty)return p.proc[key]=base;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(base,0,0);
+  p.mask=p.mask||faceMask(p,W,H);const M=p.mask;
+  const d=x.getImageData(0,0,W,H),a=d.data,bl=smooth(c,W,H),k=st.beauty===2?.8:.55,lift=st.beauty===2?14:6;
+  for(let i=0;i<a.length;i+=4){const mv=M[i+3];if(!mv)continue;
+    const m=mv/255*k*Math.max(0,1-(Math.abs(a[i]-bl[i])+Math.abs(a[i+1]-bl[i+1])+Math.abs(a[i+2]-bl[i+2]))/60);if(!m)continue;
+    for(let j=0;j<3;j++){const v=a[i+j]*(1-m)+bl[i+j]*m;a[i+j]=v+(255-v)*lift/255*m*2}}
+  x.putImageData(d,0,0);return p.proc[key]=c;
+}
 function cell(p,w,h,fid){
-  const key=st.photos.indexOf(p)+'|'+w+'x'+h+'|'+fid+'|'+st.beauty+'|'+(p.faces?st.eye+'.'+st.jaw:'');
+  const key=st.photos.indexOf(p)+'|'+w+'x'+h+'|'+fid+'|'+(p.faces?st.beauty+'.'+st.eye+'.'+st.jaw:'');
   if(cache.has(key))return cache.get(key);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  const src=(st.eye||st.jaw)&&p.faces&&p.faces.length?warped(p):p.c;
+  const src=(st.eye||st.jaw||st.beauty)&&p.faces&&p.faces.length?processed(p):p.c;
   const s=Math.max(w/src.width,h/src.height),sw=w/s,sh=h/s;
   x.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,w,h);
-  if(st.beauty)beautify(x,w,h,st.beauty);
   const f=FILTERS.find(f=>f.id===fid);
   if(f&&f.px){const d=x.getImageData(0,0,w,h),a=d.data,g=f.grain||0;
     for(let i=0;i<a.length;i+=4){const o=f.px(a[i],a[i+1],a[i+2]);const n=g?(Math.random()-.5)*g:0;a[i]=o[0]+n;a[i+1]=o[1]+n;a[i+2]=o[2]+n}
